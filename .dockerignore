@@ -1,0 +1,10 @@
+﻿bin/
+obj/
+**/bin/
+**/obj/
+.vs/
+.git/
+PruebaDotNet/
+.env
+.env.*
+appsettings.Development.json
