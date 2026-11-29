@@ -26,21 +26,61 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     }
 }
 
+
 public static class SeedData
 {
     public static async Task InicializarAsync(IServiceProvider sp)
     {
         var roles = sp.GetRequiredService<RoleManager<IdentityRole>>();
         var users = sp.GetRequiredService<UserManager<IdentityUser>>();
+
         foreach (var r in Roles.Lista)
-            if (!await roles.RoleExistsAsync(r)) await roles.CreateAsync(new IdentityRole(r));
+        {
+            if (!await roles.RoleExistsAsync(r))
+            {
+                var roleResult = await roles.CreateAsync(new IdentityRole(r));
+
+                if (!roleResult.Succeeded)
+                    throw new InvalidOperationException(
+                        "No se pudo crear el rol: " + r);
+            }
+        }
 
         const string email = "admin@porcigest.local";
-        if (await users.FindByEmailAsync(email) is null)
+
+        var admin = await users.FindByEmailAsync(email);
+
+        if (admin is null)
         {
-            var u = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
-            await users.CreateAsync(u, "Admin123!"); // CAMBIAR después del primer ingreso
-            await users.AddToRoleAsync(u, Roles.Admin);
+            var password = Environment.GetEnvironmentVariable(
+                "PORCIGEST_ADMIN_PASSWORD");
+
+            if (string.IsNullOrWhiteSpace(password))
+                throw new InvalidOperationException(
+                    "Falta configurar PORCIGEST_ADMIN_PASSWORD.");
+
+            admin = new IdentityUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true
+            };
+
+            var createResult = await users.CreateAsync(admin, password);
+
+            if (!createResult.Succeeded)
+                throw new InvalidOperationException(
+                    "No se pudo crear el administrador: " +
+                    string.Join("; ", createResult.Errors.Select(e => e.Description)));
+        }
+
+        if (!await users.IsInRoleAsync(admin, Roles.Admin))
+        {
+            var roleResult = await users.AddToRoleAsync(admin, Roles.Admin);
+
+            if (!roleResult.Succeeded)
+                throw new InvalidOperationException(
+                    "No se pudo asignar el rol de administrador.");
         }
     }
 }
