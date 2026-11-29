@@ -1,0 +1,96 @@
+@model List<Animal>
+@{ ViewData["Title"] = "Animales"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 m-0">Animales</h1>
+  <a class="btn btn-success" asp-action="Create">Registrar animal</a>
+</div>
+
+<form class="card card-body mb-3" method="get">
+    <div class="row g-3 align-items-end">
+
+        <div class="col-md-3">
+            <label class="form-label">Número de arete</label>
+            <input class="form-control"
+                   name="q"
+                   value="@ViewBag.Q"
+                   placeholder="Ej. PRUEBA001" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Categoría</label>
+            <select class="form-select" name="categoria">
+                <option value="">Todas las categorías</option>
+                @foreach (var item in Enum.GetValues<CategoriaAnimal>())
+                {
+                    <option value="@item"
+                            selected="@(ViewBag.Categoria?.ToString() == item.ToString())">
+                        @item
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Sexo</label>
+            <select class="form-select" name="sexo">
+                <option value="">Todos</option>
+                @foreach (var item in Enum.GetValues<Sexo>())
+                {
+                    <option value="@item"
+                            selected="@(ViewBag.Sexo?.ToString() == item.ToString())">
+                        @item
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Estado</label>
+            <select class="form-select" name="estado">
+                <option value="">Todos</option>
+                @foreach (var item in Enum.GetValues<EstadoAnimal>())
+                {
+                    <option value="@item"
+                            selected="@(ViewBag.Estado?.ToString() == item.ToString())">
+                        @item
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-success">
+                Filtrar
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Limpiar
+            </a>
+        </div>
+
+    </div>
+</form>
+
+<div class="table-responsive card"><table class="table table-hover align-middle m-0">
+  <thead><tr><th>Arete</th><th>Categoría</th><th>Corral</th><th>Peso</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var a in Model) {
+    <tr><td>@a.Arete</td><td>@a.Categoria</td><td>@a.Corral?.Nombre</td><td>@a.PesoKg kg</td>
+      <td><span class="badge @(a.Estado == EstadoAnimal.Sano ? "text-bg-success" : "text-bg-warning")">@a.Estado</span></td>
+      <td class="text-end text-nowrap">
+    <a class="btn btn-sm btn-outline-info"
+       asp-action="Details"
+       asp-route-id="@a.Id">
+        Ver ficha
+    </a>
+
+    <a class="btn btn-sm btn-outline-primary"
+       asp-action="Edit"
+       asp-route-id="@a.Id">
+        Editar
+    </a>
+        @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Encargado)) {
+          <form asp-action="Delete" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar el animal @a.Arete?')">
+            <button class="btn btn-sm btn-outline-danger">Eliminar</button></form> }
+      </td></tr> }
+  @if (!Model.Any()) { <tr><td colspan="6" class="text-muted text-center py-4">No hay animales. Registra el primero.</td></tr> }
+  </tbody></table></div>

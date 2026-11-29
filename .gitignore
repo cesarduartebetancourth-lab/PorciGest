@@ -1,0 +1,24 @@
+﻿# Archivos de compilación
+bin/
+obj/
+
+# Configuración de Visual Studio
+.vs/
+*.user
+*.suo
+
+# Archivos privados y variables de entorno
+.env
+.env.*
+appsettings.Development.json
+appsettings.*.json
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Subproyecto de pruebas
+PruebaDotNet/bin/
+PruebaDotNet/obj/
+# Proyecto independiente de pruebas
+PruebaDotNet/

@@ -1,0 +1,13 @@
+@model List<Alerta>
+@{ ViewData["Title"] = "Resumen"; }
+<h1 class="h3 mb-3">Resumen</h1>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4"><div class="card p-3"><small class="text-muted">Cerdos activos</small><div class="fs-2 fw-bold">@ViewBag.Activos</div></div></div>
+  <div class="col-6 col-md-4"><div class="card p-3"><small class="text-muted">Productos bajo mínimo</small><div class="fs-2 fw-bold text-danger">@ViewBag.BajoMinimo</div></div></div>
+  <div class="col-12 col-md-4"><div class="card p-3"><small class="text-muted">Partos próximos (15 días)</small><div class="fs-2 fw-bold">@ViewBag.Partos</div></div></div>
+</div>
+<div class="card"><div class="card-header">Alertas de los próximos 7 días</div>
+  <ul class="list-group list-group-flush">
+    @foreach (var a in Model) { <li class="list-group-item d-flex justify-content-between"><span>@a.Titulo</span><span class="text-muted">@a.FechaLimite.ToString("dd/MM")</span></li> }
+    @if (!Model.Any()) { <li class="list-group-item text-muted">Sin alertas pendientes.</li> }
+  </ul></div>

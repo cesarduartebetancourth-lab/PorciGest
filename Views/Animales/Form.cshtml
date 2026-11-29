@@ -1,0 +1,17 @@
+@model Animal
+@{ ViewData["Title"] = Model.Id == 0 ? "Registrar animal" : "Editar animal"; }
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" class="card card-body">
+  <input type="hidden" asp-for="Id" />
+  <div class="row g-3">
+    <div class="col-md-4"><label asp-for="Arete" class="form-label"></label><input asp-for="Arete" class="form-control" /><span asp-validation-for="Arete" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Categoria" class="form-label"></label><select asp-for="Categoria" asp-items="Html.GetEnumSelectList<CategoriaAnimal>()" class="form-select"></select></div>
+    <div class="col-md-4"><label asp-for="Sexo" class="form-label"></label><select asp-for="Sexo" asp-items="Html.GetEnumSelectList<Sexo>()" class="form-select"></select></div>
+    <div class="col-md-4"><label asp-for="FechaNacimiento" class="form-label"></label><input asp-for="FechaNacimiento" class="form-control" /></div>
+    <div class="col-md-4"><label asp-for="PesoKg" class="form-label"></label><input asp-for="PesoKg" class="form-control" /><span asp-validation-for="PesoKg" class="text-danger"></span></div>
+    <div class="col-md-4"><label asp-for="Raza" class="form-label"></label><input asp-for="Raza" class="form-control" /></div>
+    <div class="col-md-6"><label asp-for="CorralId" class="form-label"></label><select asp-for="CorralId" asp-items="(SelectList)ViewBag.Corrales" class="form-select"><option value="">Sin corral</option></select></div>
+    <div class="col-md-6"><label asp-for="Estado" class="form-label"></label><select asp-for="Estado" asp-items="Html.GetEnumSelectList<EstadoAnimal>()" class="form-select"></select></div>
+  </div>
+  <div class="mt-4 d-flex gap-2"><button class="btn btn-success">Guardar</button><a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a></div>
+</form>
