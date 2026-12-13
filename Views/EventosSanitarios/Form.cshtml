@@ -1,0 +1,107 @@
+
+@model EventoSanitario
+
+@{
+    ViewData["Title"] = "Registrar evento sanitario";
+}
+
+<div class="mb-4">
+    <h1 class="h3">Registrar evento sanitario</h1>
+    <p class="text-muted">
+        Registra la atención sanitaria realizada al animal.
+    </p>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <form asp-action="Create" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="AnimalId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label class="form-label">Tipo de evento</label>
+                <select asp-for="Tipo"
+                        asp-items="Html.GetEnumSelectList<TipoEvento>()"
+                        class="form-select">
+                </select>
+                <span asp-validation-for="Tipo"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Diagnostico"
+                       class="form-label"></label>
+                <textarea asp-for="Diagnostico"
+                          class="form-control"
+                          rows="3"
+                          placeholder="Describe el diagnóstico o motivo del evento">
+                </textarea>
+                <span asp-validation-for="Diagnostico"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Producto"
+                       class="form-label"></label>
+                <input asp-for="Producto"
+                       class="form-control"
+                       placeholder="Nombre del medicamento o vacuna" />
+                <span asp-validation-for="Producto"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Dosis"
+                       class="form-label"></label>
+                <input asp-for="Dosis"
+                       class="form-control"
+                       placeholder="Ejemplo: 2 ml" />
+                <span asp-validation-for="Dosis"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Fecha"
+                       class="form-label"></label>
+                <input asp-for="Fecha"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="Fecha"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="FechaRetiro"
+                       class="form-label"></label>
+                <input asp-for="FechaRetiro"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="FechaRetiro"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">
+                    Guardar evento
+                </button>
+
+                <a asp-controller="Animales"
+                   asp-action="Details"
+                   asp-route-id="@Model.AnimalId"
+                   class="btn btn-outline-secondary">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+

@@ -50,17 +50,24 @@ public class AnimalesController(AppDbContext db) : Controller
     }
 
     // FICHA INDIVIDUAL DEL ANIMAL
-    public async Task<IActionResult> Details(int id)
-    {
-        var animal = await db.Animales
-            .Include(a => a.Corral)
-            .FirstOrDefaultAsync(a => a.Id == id);
+    
+public async Task<IActionResult> Details(int id)
+{
+    var animal = await db.Animales
+        .Include(a => a.Corral)
+        .Include(a => a.EventosSanitarios)
+        .FirstOrDefaultAsync(a => a.Id == id);
 
-        if (animal is null)
-            return NotFound();
+    if (animal is null)
+        return NotFound();
 
-        return View(animal);
-    }
+    animal.EventosSanitarios = animal.EventosSanitarios
+        .OrderByDescending(e => e.Fecha)
+        .ToList();
+
+    return View(animal);
+}
+
 
     // FORMULARIO PARA REGISTRAR ANIMAL
     public async Task<IActionResult> Create()
@@ -79,6 +86,7 @@ public class AnimalesController(AppDbContext db) : Controller
                 nameof(m.Arete),
                 "Ya existe un animal con este arete.");
         }
+        
 
         if (!ModelState.IsValid)
         {
@@ -123,6 +131,26 @@ public class AnimalesController(AppDbContext db) : Controller
             ModelState.AddModelError(
                 nameof(m.Arete),
                 "Ya existe un animal con este arete.");
+        }
+
+        // BLOQUEAR VENTA SI EXISTE UN PERÍODO DE RETIRO ACTIVO
+        if (existente.Estado != EstadoAnimal.Vendido &&
+            m.Estado == EstadoAnimal.Vendido)
+        {
+            var hoy = DateOnly.FromDateTime(DateTime.Today);
+
+            var tieneRetiroActivo = await db.EventosSanitarios
+                .AnyAsync(e =>
+                    e.AnimalId == id &&
+                    e.FechaRetiro.HasValue &&
+                    e.FechaRetiro.Value >= hoy);
+
+            if (tieneRetiroActivo)
+            {
+                ModelState.AddModelError(
+                    nameof(m.Estado),
+                    "No se puede marcar como vendido: este animal tiene un período de retiro sanitario vigente.");
+            }
         }
 
         if (!ModelState.IsValid)

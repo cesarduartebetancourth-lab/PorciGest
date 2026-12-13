@@ -2,8 +2,16 @@
 @model Animal
 @{
     ViewData["Title"] = "Ficha del animal";
+
     var edadDias = DateTime.Today - Model.FechaNacimiento.ToDateTime(TimeOnly.MinValue);
     var edadMeses = (int)(edadDias.TotalDays / 30.44);
+
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+
+    var retirosActivos = Model.EventosSanitarios?
+        .Where(e => e.FechaRetiro.HasValue && e.FechaRetiro.Value >= hoy)
+        .OrderBy(e => e.FechaRetiro)
+        .ToList() ?? new List<EventoSanitario>();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -15,7 +23,43 @@
         @Model.Estado
     </span>
 </div>
+@if (retirosActivos.Any())
+{
+    <div class="alert alert-danger shadow-sm mb-4">
+        <h5 class="alert-heading">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            ¡Período de retiro activo!
+        </h5>
 
+        <p>
+            Este animal todavía tiene restricciones por medicamentos
+            registrados en su historial sanitario.
+        </p>
+
+        @foreach (var retiro in retirosActivos)
+        {
+            var diasRestantes = retiro.FechaRetiro!.Value.DayNumber -
+                                DateOnly.FromDateTime(DateTime.Today).DayNumber;
+
+            <div class="border-top pt-2 mt-2">
+                <strong>Producto:</strong>
+                @(retiro.Producto ?? "No especificado")
+                <br />
+
+                <strong>Fecha de retiro:</strong>
+                @retiro.FechaRetiro.Value.ToString("dd/MM/yyyy")
+                <br />
+
+                <strong>Días restantes:</strong>
+                @diasRestantes
+            </div>
+        }
+
+        <hr />
+
+        <strong>No enviar este animal a sacrificio mientras esté activo el período de retiro.</strong>
+    </div>
+}
 <div class="card shadow-sm mb-4">
     <div class="card-body">
         <h2 class="h4 mb-4">Información general</h2>
@@ -87,3 +131,71 @@
         Volver al listado
     </a>
 </div>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="h4 mb-1">Historial sanitario</h2>
+                <p class="text-muted mb-0">
+                    Vacunas, tratamientos, desparasitaciones y diagnósticos.
+                </p>
+            </div>
+
+            @if (User.IsInRole(Roles.Admin) ||
+                 User.IsInRole(Roles.Veterinario))
+            {
+                <a asp-controller="EventosSanitarios"
+                   asp-action="Create"
+                   asp-route-animalId="@Model.Id"
+                   class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Registrar evento
+                </a>
+            }
+        </div>
+
+        @if (Model.EventosSanitarios == null ||
+             !Model.EventosSanitarios.Any())
+        {
+            <div class="alert alert-light border mb-0">
+                Este animal todavía no tiene eventos sanitarios registrados.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Evento</th>
+                            <th>Diagnóstico</th>
+                            <th>Producto</th>
+                            <th>Dosis</th>
+                            <th>Retiro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var evento in Model.EventosSanitarios)
+                        {
+                            <tr>
+                                <td>@evento.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td>@evento.Tipo</td>
+                                <td>@(evento.Diagnostico ?? "-")</td>
+                                <td>@(evento.Producto ?? "-")</td>
+                                <td>@(evento.Dosis ?? "-")</td>
+                                <td>
+                                    @(evento.FechaRetiro?.ToString("dd/MM/yyyy") ?? "No aplica")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+</div>
+

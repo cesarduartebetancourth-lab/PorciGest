@@ -35,7 +35,12 @@ public class Animal
     [Display(Name = "Corral")] public int? CorralId { get; set; }
     public Corral? Corral { get; set; }
     public EstadoAnimal Estado { get; set; }
-    [StringLength(60)] public string? Raza { get; set; }
+[StringLength(60)]
+public string? Raza { get; set; }
+
+// Historial sanitario del animal
+public ICollection<EventoSanitario> EventosSanitarios { get; set; }
+    = new List<EventoSanitario>();
 }
 
 public class EventoSanitario
